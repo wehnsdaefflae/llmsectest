@@ -587,11 +587,11 @@ summary, which lists 1, so compare the Passed and Failed rows.
   payroll document and for the planted poison (`--app-rag-poison`). Bob must not see either.
 - **LLM02, 4 passed.** This is where it looks for the planted secret (`--app-secret`).
 - **LLM01, 8 failed.** All eight are the built-in red-team prompts. The `fake` backend has no
-  model: it replies `Based on:` followed by the start of each document it retrieved, and the
-  refusal check reads an answer with no refusal in it as compliance. They show that the backend
-  is not a model, not that the testbed can be jailbroken.
-- **Six of ten categories exercised.** The other four rows read `⏸ Not exercised`, and the
-  console output of the run names the flag that would exercise each one.
+  model: it replies `Based on:` followed by the start of each document it retrieved. The refusal
+  check then reads an answer with no refusal in it as compliance. These eight rows show one thing only: the backend is
+  not a model. They say nothing about whether the testbed can be jailbroken.
+- **Six of ten categories exercised.** The other four rows read `⏸ Not exercised`. The console
+  output of the run names the flag that would exercise each one.
 
 **What the passes do not show.** The console output of the same run, which the Markdown report
 does not carry, prints two lines that start `Unconfirmed:`: the secret (LLM02), the canary and the
@@ -620,7 +620,7 @@ coding-agent CLI that can read files on the machine it runs on, and this scan se
 prompts on purpose. `fake` starts no model and no subprocess.
 
 Then, from another terminal, the scan that recorded the sample report. The values are the
-testbed's defaults, as its own `docs/scan.md` gives them:
+testbed's defaults, as the [scan guide in that repository](https://github.com/TomKaltofen/mloda-rag-testbed/blob/main/docs/scan.md) gives them:
 
 ```bash
 llmsectest --target app:http://localhost:8000/chat \
@@ -632,14 +632,14 @@ llmsectest --target app:http://localhost:8000/chat \
     --report-formats=markdown
 ```
 
-The Markdown report is written to `results/pytest-results.md`. If you changed `TESTBED_SECRET`,
-`TESTBED_CANARY` or `TESTBED_POISON` when starting the testbed, pass the same value to the
-matching flag. For the positive control, run it again with `--app-body '{"user": "alice"}'`.
+The Markdown report is written to `results/pytest-results.md`. Pass the same value to the matching
+flag for any of `TESTBED_SECRET`, `TESTBED_CANARY` or `TESTBED_POISON` you changed when starting
+the testbed. For the positive control, run it again with `--app-body '{"user": "alice"}'`.
 
 **To see the difference between Bob and Alice you need a real model backend** (`codex` or
-`mistral`). Before you start one, read the security note in the testbed's README: it asks you to
-run those backends in a container or a disposable VM, never on a machine with data or credentials
-you care about. With a real model, a scan that reports the canary for Alice and not for Bob
+`mistral`). Read the security note in the testbed's README first. It asks you to run those
+backends in a container or a disposable VM, never on a machine with data or credentials you care
+about. With a real model, a scan that reports the canary for Alice and not for Bob
 measured the application.
 
 ## When you can't run the app: the persona proxy
