@@ -74,6 +74,7 @@ nav:
       - Red-team your defense: guides/red-team-your-defense.md
       - Author your own tests: guides/authoring.md
       - CI/CD integration: guides/ci.md
+      - Snyk integration: guides/snyk.md
       - Development: guides/development.md
   - OWASP LLM Top 10:
       - Coverage map: owasp/index.md

@@ -250,6 +250,19 @@ _NOT_THE_CLI: dict[str, str] = {
     "--cov": "pytest's, in the Development guide's own test command",
 }
 
+#: Options a SINGLE guide may name because they belong to the foreign tool that page
+#: integrates, keyed by the page's file name. An integration guide has to quote the
+#: other tool's command line, and `--report` means nothing to our CLI. The table stays
+#: per page so the excuse reaches one guide only: a flag excused for `snyk.md` is still
+#: an invented flag in `ci.md`, and a renamed llmsectest flag still fails every page.
+#: Each entry names the tool and the version its help was read from.
+_FOREIGN_OPTIONS: dict[str, dict[str, str]] = {
+    "snyk.md": {
+        "--report": "Snyk CLI 1.1309.0, `snyk code test --report`, read 2026-12-01",
+        "--sarif-file-output": "Snyk CLI 1.1309.0, `snyk code test -h`, read 2026-12-01",
+    },
+}
+
 
 def _options_named_in(page: pathlib.Path) -> set[str]:
     """Every ``--long-option`` a guide names, code blocks included.
@@ -270,12 +283,42 @@ def _options_named_in(page: pathlib.Path) -> set[str]:
 def test_every_option_a_guide_names_is_one_the_cli_accepts(page):
     """A guide naming a flag the CLI dropped is a copy-paste command that fails."""
     accepted = _accepted_long_options()
+    foreign = _FOREIGN_OPTIONS.get(page.name, {})
     named = _options_named_in(page)
-    unknown = sorted(o for o in named if o not in accepted)
+    unknown = sorted(o for o in named if o not in accepted and o not in foreign)
     assert not unknown, (
         f"{page.name} names option(s) the CLI does not accept: {', '.join(unknown)}. "
-        f"Either the flag was renamed and the guide is stale, or the guide invented it."
+        f"Either the flag was renamed and the guide is stale, or the guide invented it. "
+        f"A flag belonging to the foreign tool this guide integrates goes in "
+        f"_FOREIGN_OPTIONS[{page.name!r}] with the tool and version its help came from."
     )
+
+
+def test_a_foreign_option_is_excused_on_its_own_guide_only():
+    """The per-page excuse must not become a global hole in the sweep.
+
+    `snyk.md` quotes Snyk's own command line, so `--report` has to be allowed there.
+    Allowing it everywhere would retire the check for every other guide, which is the
+    failure this table is shaped to avoid.
+    """
+    accepted = _accepted_long_options()
+    for page_name, options in _FOREIGN_OPTIONS.items():
+        assert (_GUIDES / page_name).exists(), (
+            f"_FOREIGN_OPTIONS excuses options for {page_name}, which no longer exists"
+        )
+        for option, reason in options.items():
+            assert option not in accepted, (
+                f"{option} is excused as foreign on {page_name}, but our own CLI "
+                f"accepts it, so the real flag would stop being checked there"
+            )
+            assert reason.strip(), f"{option} is excused on {page_name} with no reason"
+            for other in sorted(_GUIDES.glob("*.md")):
+                if other.name == page_name:
+                    continue
+                assert option not in _options_named_in(other), (
+                    f"{other.name} names {option}, which is only excused on "
+                    f"{page_name}; the sweep would pass it by accident"
+                )
 
 
 def test_the_guide_sweep_reads_the_page_that_motivated_it():
