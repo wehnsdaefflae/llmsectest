@@ -75,6 +75,7 @@ nav:
       - Author your own tests: guides/authoring.md
       - CI/CD integration: guides/ci.md
       - Snyk integration: guides/snyk.md
+      - Sonatype integration: guides/sonatype.md
       - Development: guides/development.md
   - OWASP LLM Top 10:
       - Coverage map: owasp/index.md
