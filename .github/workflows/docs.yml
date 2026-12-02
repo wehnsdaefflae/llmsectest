@@ -27,9 +27,15 @@ jobs:
       - run: pip install -e ".[docs]"
       - run: mkdocs build --strict
 
-  # Publish to GitHub Pages — manual trigger only, so docs never auto-publish.
+  # Publish to GitHub Pages on every push to main. Mark dropped the manual
+  # guard on 2026-12-02. The old guard read `github.event_name ==
+  # 'workflow_dispatch'`, so a push validated the build and published nothing
+  # while the run reported success; docs.llmsec.dev then served a build from
+  # 2026-11-18 for thirteen days. The condition below still excludes
+  # pull_request, which this workflow also listens to: a pull-request branch
+  # must never deploy to the public site.
   deploy:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions: { contents: write }
