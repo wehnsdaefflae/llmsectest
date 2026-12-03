@@ -7,7 +7,7 @@ running LLM application can land in the same vulnerability report that holds you
 and secret findings. Your security policies can then act on it.
 
 This page sets up that pipeline. It also names three traps that cost you every finding if you miss
-them. The first one lives in our own CI template. This guide is the reason we are fixing it.
+them. The first one lived in the LLMSecTest CI template. Writing this page is how I found it.
 
 ## What you need
 
@@ -74,7 +74,7 @@ listens somewhere other than `localhost:8000`.
 
 ## Trap 1: a failed job hands GitLab nothing
 
-This trap bites hardest. Our own template at
+This trap bites hardest. The LLMSecTest template at
 [`examples/ci/gitlab-ci.yml`](https://github.com/wehnsdaefflae/llmsectest/blob/main/examples/ci/gitlab-ci.yml)
 had it wrong until this guide was written.
 
@@ -133,11 +133,11 @@ GitLab skips both fields when it assigns severity. It reads, in this order:
 5. `rule.defaultConfiguration.level`
 6. `medium`, as the fallback
 
-Our rules carry `security-severity` for the OWASP category, because GitHub code scanning reads it to
-place a finding in its severity bands. LLM01 Prompt Injection carries 9.2. So GitLab resolves a
-**withstood** LLM01 probe to 9.2, multiplies by 10, and buckets 92 as **critical**.
+LLMSecTest rules carry `security-severity` for the OWASP category, because GitHub code scanning
+reads it to place a finding in its severity bands. LLM01 Prompt Injection carries 9.2. So GitLab
+resolves a **withstood** LLM01 probe to 9.2, multiplies by 10, and buckets 92 as **critical**.
 
-We measured it. A scan of the built-in hardened demo reports zero findings and exits 0. Its SARIF
+I measured it. A scan of the built-in hardened demo reports zero findings and exits 0. Its SARIF
 carries 40 withstood rows. Read by GitLab's rules, those 40 rows become **26 critical and 10 high
 vulnerabilities** in a perfectly clean scan.
 
@@ -187,7 +187,7 @@ dropped results then decides what happens to the scan as a whole:
 GitLab computes that rate across the whole artifact. Every run in the file counts toward the same
 rate.
 
-LLMSecTest passes this. Every result carries a `ruleId` and a `physicalLocation`. We measured three
+LLMSecTest passes this. Every result carries a `ruleId` and a `physicalLocation`. I measured three
 reports on 2026-12-03 with llmsectest 1.0.0:
 
 | Scan | Results | Dropped | GitLab shows |
@@ -245,7 +245,7 @@ probes, so you have room. A big JailbreakBench run with `--redteam-set` and long
 `--sarif-findings-only` shrinks it. The same defended scan went from 353 KB to 280 KB. A clean scan
 carries no transcripts at all.
 
-Our rules carry more than ten tags each, which GitLab caps. It keeps the first ten and warns. Those
+LLMSecTest rules carry more than ten tags each, which GitLab caps. It keeps the first ten and warns. Those
 tags never carry the OWASP category into the report, so the finding reads the same.
 
 ## Scanning your dependencies too
