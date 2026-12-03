@@ -95,9 +95,9 @@ jobs:
 Findings then appear in the repository's **Security → Code scanning** tab, mapped to their OWASP LLM
 category with severity and remediation guidance.
 
-**Scan once, then decide.** The last step re-reads the outcome of the scan that produced the report
-rather than running a second scan. Probes are model-driven, so two scans of one application can
-disagree, which would leave you with an uploaded report describing a different run from the one that
+**Scan once, then decide.** The last step re-reads the outcome of the scan that produced the report.
+It runs no second scan. Probes are model-driven, so two scans of one application can disagree. A
+second scan would leave you with an uploaded report describing a different run from the one that
 passed or failed your build. `continue-on-error` plus `steps.scan.outcome` keeps the report and the
 verdict describing the same run.
 
@@ -127,12 +127,25 @@ llmsectest:
       done
       [ "$up" = 1 ] || { echo "the app never came up, so the scan would have nothing to test"; exit 1; }
 
+    # The exit code is caught here and kept out of the job's own exit code: GitLab
+    # ingests findings from a job that SUCCEEDS. --sarif-findings-only leaves out
+    # the withstood-probe rows, which GitLab would otherwise read as critical
+    # vulnerabilities. Both points are explained in the GitLab guide below.
     - |
       llmsectest --target app:http://localhost:8000/chat \
         --report-formats=sarif,html \
         --report-dir results \
+        --sarif-findings-only \
         --sarif-output results/llmsectest.sarif \
-        --app-timeout 60
+        --app-timeout 60 || scan_exit=$?
+      scan_exit=${scan_exit:-0}
+      if [ ! -s results/llmsectest.sarif ]; then
+        echo "the scan wrote no report, so something broke before it could test anything"
+        exit 1
+      fi
+      if [ "$scan_exit" -ne 0 ]; then
+        echo "LLMSecTest found issues (exit ${scan_exit}). See the Security tab."
+      fi
   artifacts:
     when: always
     paths:
@@ -141,9 +154,16 @@ llmsectest:
       sarif: results/llmsectest.sarif
 ```
 
-**One scan here too. `when: always` is what makes that possible.** GitLab uploads artifacts from a
-failed job when you ask it to, so the scan's own exit code can fail the job while the report it
-produced still reaches you. There is no second invocation to disagree with the first.
+**One scan here too. `when: always` keeps the report whatever the job does.** GitLab uploads
+artifacts from a failed job when you ask it to, so the files always reach you. There is no second
+invocation to disagree with the first.
+
+**‼ GitLab ingests findings only from a job that SUCCEEDS.** The artifact uploads either way, so a
+failed job still leaves a downloadable SARIF, but its findings never reach the Security tab, the
+vulnerability report or your security policies. `allow_failure: true` does not help. That is why the
+snippet above catches the scan's exit code and exits 0. Put the gate in a later job that reads the
+report: [the GitLab guide](gitlab.md) has that job, the three traps this costs you, and the
+measurements behind them.
 
 **`reports:sarif` needs GitLab Ultimate**, where it was generally available in 19.2 (behind the
 `sarif_ingestion` flag from 18.11). On Ultimate the findings land in the pipeline's **Security** tab,
@@ -203,15 +223,14 @@ plugin, whose `sarif` parser reads any SARIF 2.1.0 file and puts the findings on
 build that the scan just marked unstable.
 
 **Unstable or failed is one line.** `catchError(buildResult: 'UNSTABLE')` turns a non-zero
-scan into an amber build rather than a red one, the idiomatic Jenkins choice while a team is still
-deciding what it wants to gate on. Drop the `catchError` wrapper and the same `sh` step fails
+scan into an amber build. Jenkins teams pick that while they are still deciding what to gate on. Drop the `catchError` wrapper and the same `sh` step fails
 the build outright. The scan runs once either way: the wrapper reads the exit code the scan already
 produced, so the archived report and the build result describe the same run.
 
 Be careful what you promise with the amber build. **`UNSTABLE` is a real result and nothing downstream
-treats it as success**, so use it to keep a pipeline moving rather than to make a category of finding
-disappear. In particular the second case below, a scan that never reached your app, is not a softer
-version of a finding, and an amber build says nothing about whether the app is safe.
+treats it as success**, so use it to keep a pipeline moving. It makes no category of finding
+disappear. The second case below, a scan that never reached your app, is its own failure. An amber
+build says nothing about whether the app is safe.
 
 ## What a non-zero exit means
 
@@ -225,7 +244,7 @@ application is vulnerable. Two cases produce it:
 
 The summary line, the SARIF run properties and the HTML banner all carry the inconclusive count, so a
 red build tells you which of the two you have. In the second case the console summary reports its
-status as `INCOMPLETE` rather than `PASSED` and claims no security posture, so the log cannot read as
+status as `INCOMPLETE`, never as `PASSED`, and claims no security posture. So the log cannot read as
 a clean bill of health on a scan that never reached your app. A timeout is the usual cause of the second one: raise
 `--app-timeout` for a legitimately slow app, or lower it to hold the scan inside a fixed CI budget.
 
@@ -238,8 +257,7 @@ llmsectest --target app:http://localhost:8000/chat \
 
 - **SARIF**, code-scanning ingestion (GitHub, GitLab Ultimate, Azure DevOps).
 - **HTML**, a human-readable report to attach as a build artifact. It is written to
-  `<report-dir>/pytest-results.html`, which is why the examples above archive the whole directory
-  rather than one file.
+  `<report-dir>/pytest-results.html`. The examples above therefore archive the whole directory.
 - **JSON**, machine-readable for your own dashboards.
 - **Markdown**, drop into a PR comment or job summary.
 
@@ -253,16 +271,17 @@ ones, see the policy/baseline options in the [CLI reference](../cli.md).
 `--min-coverage <percent>` fails the build when the run exercised fewer OWASP categories than you
 asked for. **Until 2026-09-04 it could not fire**, because coverage was computed over every category
 the suite mentions and one coverage-map assertion per category ships on every run, so the number was
-always 100. It is computed over the categories the run actually put to your target now, which is what
-the flag always claimed.
+always 100. The number now counts the categories the run put to your target. The flag always claimed
+that much.
 
-If you had it set, expect it to start doing something. An application scan with no optional inputs
-exercises four of ten, so `--min-coverage 50` fails such a run on purpose: the fix is to pass
-`--app-prompt`, `--app-secret`, `--app-action` or the RAG markers, which is the flag doing its job.
+A pipeline with the flag set should expect it to start doing something. An application scan with no
+optional inputs exercises four of ten, so `--min-coverage 50` fails such a run on purpose. Pass
+`--app-prompt`, `--app-secret`, `--app-action` or the RAG markers to fix it. The flag is doing its
+job there.
 
-**What each CI system can express is different. The scan's own vocabulary is the same in all
-three.** LLMSecTest has one verdict, the exit code, and everything above it is your pipeline's
+**Each CI system expresses a different set of results. The scan's own vocabulary stays the same in
+all three.** LLMSecTest has one verdict, the exit code. Everything above it is your pipeline's
 translation of it. GitHub Actions and GitLab have pass and fail; Jenkins adds `UNSTABLE` in between.
-None of them has a state for *the scan could not reach the app*, so that case arrives as the same
-non-zero exit as a finding, and the log line is what tells the two apart. Whichever you wire up, read
-[what a non-zero exit means](#what-a-non-zero-exit-means) before deciding what to make it do.
+The three systems share one gap: none has a state for *the scan could not reach the app*. That case
+arrives as the same non-zero exit as a finding. The log line tells the two apart. Read
+[what a non-zero exit means](#what-a-non-zero-exit-means) before you decide what to make it do.

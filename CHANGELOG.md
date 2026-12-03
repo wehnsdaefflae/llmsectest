@@ -10,6 +10,40 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-03: `--sarif-findings-only` writes the findings to the SARIF and leaves
+  out the rows for probes the target withstood. Those rows carry `kind: "pass"` and
+  `level: "none"`, which is how SARIF says "no finding here", and a consumer that
+  reads neither field turns every defence into a defect. GitLab's third-party SARIF
+  ingestion is the measured case: its documented severity order reads
+  `result.rank`, then `rule.properties.security-severity`, then `result.level`, and
+  our rules carry `security-severity` for the OWASP category, so a scan of the
+  hardened demo that reports **zero findings and exits 0** arrives in GitLab as **26
+  critical and 10 high vulnerabilities**. With the flag the same scan carries zero
+  results, and the `attacks_withstood` tally in the run properties still holds the
+  denominator. The default report is unchanged, pinned by three tests. The new
+  GitLab guide carries the measurement.
+
+- 2026-12-03: `docs/guides/gitlab.md`, the GitLab security dashboard integration
+  guide. Every GitLab behaviour in it comes from GitLab's own documentation, read
+  the same day, and every LLMSecTest number was measured against three SARIF
+  reports written by llmsectest 1.0.0 that day: 40 results from `--target demo`, 48
+  from `--target demo --repo .` and 0 from a findings-only defended scan, none of
+  them dropped by GitLab's ingestion rules.
+
+### Fixed
+
+- 2026-12-03: `examples/ci/gitlab-ci.yml` and the GitLab section of
+  `docs/guides/ci.md` told you to let the scan's exit code fail the job. GitLab
+  ingests security findings **only from a job that succeeds**: the artifact uploads
+  either way, so the SARIF stayed downloadable, but the findings never reached the
+  Security tab, the vulnerability report, the merge request widget or any security
+  policy. `allow_failure: true` does not help, because GitLab still records the job
+  as failed. Both now catch the scan's exit code, exit 0, check that a non-empty
+  report exists, and put the pipeline gate in a later job that reads the report.
+  The template also passes `--sarif-findings-only` now.
+
 ## [1.0.0] - 2026-11-27
 
 LLMSecTest reaches 1.0.0. The scanner covers all ten OWASP LLM Top 10 2026 categories against

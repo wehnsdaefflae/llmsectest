@@ -99,6 +99,17 @@ everywhere it can be, is most of what the list below says.
   rows never count as findings. The HTML report prints each category's finding rate beside those
   counts, with a 95% confidence interval once a category has at least 30 scored probes. Below that
   it prints the rate alone, because a bound over a handful of probes would be a guess.
+- **`--sarif-findings-only` leaves the withstood rows out, for a consumer that misreads them.**
+  A withstood row says `kind: pass` and `level: none`. SARIF means "no finding here" by that
+  pair. A consumer that skips both fields turns every defence into a defect. GitLab is the measured
+  case: its documented severity order reads `result.rank`, then
+  `rule.properties.security-severity`, then `result.level`, and our rules carry
+  `security-severity` for the OWASP category, so a scan of the hardened demo that reports zero
+  findings and exits 0 arrives in GitLab as 26 critical and 10 high vulnerabilities. The flag is
+  opt-in and the default report is unchanged, because the withstood rows are what makes a clean
+  report evidence. The `attacks_withstood` counts stay in the run properties either way, so you
+  keep the denominator. [GitLab integration](https://docs.llmsec.dev/guides/gitlab/) carries the
+  measurement.
 - **Your app refusing a probe is not the same as our scan failing to send it.** One is your input
   guard working; the other is a measurement that did not happen. Both stay undelivered. The report
   keeps them apart. A refusal is marked as a refusal in the console summary and in the SARIF. A

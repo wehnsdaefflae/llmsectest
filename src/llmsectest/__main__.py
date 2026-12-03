@@ -109,6 +109,10 @@ by this command just the same::
     --report-dir <dir>         where reports and the trend history are written
     --report-formats <csv>     sarif,html,json,markdown
     --sarif-output <path>      the SARIF path, overriding the per-target default
+    --sarif-findings-only      write only findings to the SARIF, omitting the
+                               withstood-probe rows, for a consumer that reads every
+                               SARIF result as a vulnerability (GitLab's third-party
+                               SARIF ingestion is the measured case)
     --min-coverage <percent>   fail the run below this OWASP category coverage
     --enable-policy            enforce a security policy file
     --security-policy <path>   the policy to enforce

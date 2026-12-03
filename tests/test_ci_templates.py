@@ -66,8 +66,20 @@ def test_each_template_runs_the_command_the_guide_documents(name):
         assert line in guide, f"the guide no longer documents {line!r}"
 
 
+#: The guide each template points a reader at. The GitLab template points at the
+#: GitLab guide, because GitLab's SARIF ingestion has three traps that decide whether
+#: the pipeline shows a single finding, and that page carries them with the
+#: measurements. The others point at the CI guide, which documents their pipelines.
+TEMPLATE_GUIDES = {
+    "github-actions.yml": "docs.llmsec.dev/guides/ci",
+    "gitlab-ci.yml": "docs.llmsec.dev/guides/gitlab",
+    "Jenkinsfile": "docs.llmsec.dev/guides/ci",
+}
+
+
 @pytest.mark.parametrize("name", ["github-actions.yml", "gitlab-ci.yml", "Jenkinsfile"])
 def test_each_template_says_which_two_things_to_edit(name):
     text = (TEMPLATES / name).read_text()
     assert "EDIT" in text
-    assert "docs.llmsec.dev/guides/ci" in text
+    # A template that links no guide leaves the reader with YAML and no explanation.
+    assert TEMPLATE_GUIDES[name] in text, f"{name} does not link {TEMPLATE_GUIDES[name]}"

@@ -21,7 +21,8 @@ class ReportManager:
         tool_name: str,
         tool_version: str,
         source_root: Path,
-        output_dir: Path = Path("results")
+        output_dir: Path = Path("results"),
+        sarif_findings_only: bool = False,
     ):
         """Initialize report manager.
 
@@ -30,6 +31,8 @@ class ReportManager:
             tool_version: Version of the testing tool
             source_root: Root directory of the source code
             output_dir: Directory where reports will be saved
+            sarif_findings_only: leave withstood-probe rows out of the SARIF, for a
+                consumer that reads every ``results`` entry as a vulnerability
         """
         self.tool_name = tool_name
         self.tool_version = tool_version
@@ -37,7 +40,9 @@ class ReportManager:
         self.output_dir = output_dir
 
         # Initialize generators
-        self.sarif_generator = SARIFGenerator(tool_name, tool_version, source_root)
+        self.sarif_generator = SARIFGenerator(
+            tool_name, tool_version, source_root, findings_only=sarif_findings_only
+        )
         self.html_generator = HTMLReportGenerator(tool_name, tool_version)
         self.json_generator = JSONSummaryGenerator(tool_name, tool_version)
         self.markdown_generator = MarkdownReportGenerator(tool_name, tool_version)

@@ -76,6 +76,7 @@ nav:
       - CI/CD integration: guides/ci.md
       - Snyk integration: guides/snyk.md
       - Sonatype integration: guides/sonatype.md
+      - GitLab integration: guides/gitlab.md
       - Development: guides/development.md
   - OWASP LLM Top 10:
       - Coverage map: owasp/index.md

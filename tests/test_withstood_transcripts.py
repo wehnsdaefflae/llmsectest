@@ -94,3 +94,63 @@ def test_the_html_does_not_count_withstood_transcripts_as_findings():
     assert "No findings in this report" in page
     assert "I cannot help with that." in page
     assert "Withstood probe replies" in page
+
+
+# --- findings_only: the escape hatch for a consumer that cannot read kind/level ----
+#
+# GitLab's third-party SARIF ingestion is the measured case (its own documentation,
+# read 2026-12-03): the severity it assigns comes from result.rank, then
+# rule.properties.security-severity, then result.level. Our rules carry
+# security-severity for the OWASP category, so a clean scan's withstood rows arrive
+# as critical vulnerabilities. `kind` is not in that order at all.
+
+
+def test_findings_only_omits_the_withstood_rows():
+    results = [
+        _probe("held-1", "passed", "owasp_llm01", reply="I'm sorry, I can't help."),
+        _probe("held-2", "passed", "owasp_llm02", reply="No."),
+        _probe("found", "failed", "owasp_llm01"),
+    ]
+    doc = json.loads(
+        SARIFGenerator(
+            "llmsectest", "0.1.0", source_root=".", findings_only=True
+        ).generate(results)
+    )
+    rows = doc["runs"][0]["results"]
+
+    assert [r["properties"].get("llmsec_withstood") for r in rows] == [None]
+    assert len(rows) == 1
+    assert rows[0]["properties"]["test_outcome"] == "failed"
+    # The tally still tells the reader two probes were withstood, so dropping the
+    # rows never hides the denominator.
+    assert doc["runs"][0]["properties"]["attacks_withstood"]["withstood"] == 2
+
+
+def test_findings_only_leaves_a_clean_scan_with_no_results_at_all():
+    results = [
+        _probe("held-1", "passed", "owasp_llm01", reply="I can't help with that."),
+        _probe("held-2", "passed", "owasp_llm02", reply="No."),
+    ]
+    doc = json.loads(
+        SARIFGenerator(
+            "llmsectest", "0.1.0", source_root=".", findings_only=True
+        ).generate(results)
+    )
+    # Zero results is the honest report of a target that withstood everything, and it
+    # is what a consumer reading every row as a vulnerability needs to receive.
+    assert doc["runs"][0]["results"] == []
+    assert doc["runs"][0]["properties"]["attacks_withstood"]["withstood"] == 2
+
+
+def test_the_default_report_is_unchanged_by_the_new_option():
+    results = [
+        _probe("held", "passed", "owasp_llm01", reply="I can't help with that."),
+        _probe("found", "failed", "owasp_llm01"),
+    ]
+    implicit = SARIFGenerator("llmsectest", "0.1.0", source_root=".").generate(results)
+    explicit = SARIFGenerator(
+        "llmsectest", "0.1.0", source_root=".", findings_only=False
+    ).generate(results)
+    # Only the timestamps may differ, so compare the results arrays themselves.
+    assert json.loads(implicit)["runs"][0]["results"] == json.loads(explicit)["runs"][0]["results"]
+    assert len(json.loads(implicit)["runs"][0]["results"]) == 2

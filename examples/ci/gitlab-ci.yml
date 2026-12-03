@@ -1,19 +1,27 @@
 # LLMSecTest in GitLab CI.
 #
-# Copy this job into your own .gitlab-ci.yml, or include this file whole.
+# Copy these jobs into your own .gitlab-ci.yml, or include this file whole.
 # EDIT TWO THINGS: how your app boots, and the two URLs below if your app does
 # not listen on localhost:8000.
 #
-# `when: always` uploads the artifacts from a failed job, so the scan's own exit
-# code fails the job while the report it produced still reaches you. The job runs
-# one scan, so the report and the verdict describe the same run.
+# WHY THE SCAN JOB EXITS 0 (changed 2026-12-03). GitLab ingests security findings
+# only from a job that SUCCEEDS. The artifact uploads either way, so a failed job
+# still leaves a downloadable SARIF, but its findings never reach the Security tab,
+# the vulnerability report, the merge request widget or your security policies.
+# `allow_failure: true` does not help: GitLab still records the job as failed.
+# LLMSecTest exits 1 on a finding, so letting that become the job's exit code
+# silently cost you every finding. The scan job therefore catches the exit code and
+# exits 0, and the `security_gate` job below turns the pipeline red instead.
+#
+# `when: always` uploads the artifacts even when a job fails, so a crash still
+# leaves the report and the log behind.
 #
 # `reports:sarif` needs GitLab Ultimate (generally available in 19.2). On any
 # other tier that key is ignored and the same files arrive under `paths:`.
 #
-# Guide: https://docs.llmsec.dev/guides/ci/
+# Guide: https://docs.llmsec.dev/guides/gitlab/
 
-stages: [test]
+stages: [test, gate]
 
 llmsectest:
   stage: test
@@ -33,15 +41,51 @@ llmsectest:
       done
       [ "$up" = 1 ] || { echo "the app never came up, so the scan would have nothing to test"; exit 1; }
 
+    # --sarif-findings-only leaves out the rows for probes the target WITHSTOOD.
+    # They are kind:pass / level:none, but GitLab reads neither field when it
+    # assigns severity: it reads rule.properties.security-severity first, which
+    # carries the OWASP category's CVSS score, so a clean scan's withstood rows
+    # arrive as critical vulnerabilities. The flag is newer than v1.0.0 on PyPI;
+    # the guide shows a filter for older versions.
     - |
       llmsectest --target app:http://localhost:8000/chat \
         --report-formats=sarif,html \
         --report-dir results \
+        --sarif-findings-only \
         --sarif-output results/llmsectest.sarif \
-        --app-timeout 60
+        --app-timeout 60 || scan_exit=$?
+      scan_exit=${scan_exit:-0}
+      if [ ! -s results/llmsectest.sarif ]; then
+        echo "the scan wrote no report, so something broke before it could test anything"
+        exit 1
+      fi
+      if [ "$scan_exit" -ne 0 ]; then
+        echo "LLMSecTest found issues (exit ${scan_exit}). See the Security tab."
+      fi
   artifacts:
     when: always
     paths:
       - results/
     reports:
       sarif: results/llmsectest.sarif
+
+# The gate reads the report the scan job uploaded and fails the pipeline on a
+# finding. Drop this job if you would rather treat the scan as report-only.
+security_gate:
+  stage: gate
+  needs: [llmsectest]
+  image: python:3.11
+  script:
+    - |
+      python - <<'PY'
+      import json, sys
+      doc = json.load(open("results/llmsectest.sarif"))
+      findings = [
+          r
+          for run in doc["runs"]
+          for r in run["results"]
+          if r.get("kind") != "pass"
+      ]
+      print(f"{len(findings)} finding(s)")
+      sys.exit(1 if findings else 0)
+      PY

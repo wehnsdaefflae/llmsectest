@@ -220,10 +220,29 @@ class SARIFGenerator:
     SARIF_VERSION = "2.1.0"
     SARIF_SCHEMA = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
 
-    def __init__(self, tool_name: str, tool_version: str, source_root: Path):
+    def __init__(
+        self,
+        tool_name: str,
+        tool_version: str,
+        source_root: Path,
+        findings_only: bool = False,
+    ):
         self.tool_name = tool_name
         self.tool_version = tool_version
         self.source_root = source_root
+        # Leave the withstood rows out of `results` entirely. The default stays False,
+        # so every existing consumer sees the same report it saw before.
+        #
+        # WHY THE OPTION EXISTS. A withstood probe rides as `kind: "pass"` with
+        # `level: "none"`, which is the SARIF-correct way to say "no finding here".
+        # Some consumers never read either field. GitLab's third-party SARIF
+        # ingestion is the measured case: its documented severity order reads
+        # `result.rank`, then `rule.properties.security-severity`, then
+        # `result.level`, and our rules carry `security-severity` for the OWASP
+        # category, so a clean scan's 40 passes arrive as 26 critical and 10 high
+        # vulnerabilities. `kind` is not in that order at all. This flag is the
+        # answer for such a consumer; readers that want the transcripts keep them.
+        self.findings_only = findings_only
 
     def generate(self, results: list[TestResult], baseline_analysis=None) -> str:
         """Generate SARIF JSON from test results.
@@ -825,7 +844,11 @@ class SARIFGenerator:
                         sarif_result["properties"][prop.removeprefix("llmsec_")] = value
 
                 sarif_results.append(sarif_result)
-            elif id(result) in withstood and result.properties.get("llmsec_reply") is not None:
+            elif (
+                not self.findings_only
+                and id(result) in withstood
+                and result.properties.get("llmsec_reply") is not None
+            ):
                 sarif_results.append(self._withstood_result(result))
 
         return sarif_results

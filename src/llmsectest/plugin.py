@@ -49,6 +49,12 @@ class SARIFPlugin:
                     "results"
         self.report_dir = Path(report_dir)
 
+        # Omit the withstood rows from the SARIF when the consumer cannot read
+        # kind:pass / level:none. Off unless asked for.
+        self.sarif_findings_only: bool = bool(
+            config.getoption("--sarif-findings-only", False)
+        )
+
         # Enable/disable trend tracking
         self.enable_trends = config.getoption("--enable-trends", True)
         if self.enable_trends:
@@ -166,7 +172,8 @@ class SARIFPlugin:
                 tool_name="llmsectest",
                 tool_version=__version__,
                 source_root=Path.cwd(),
-                output_dir=self.report_dir
+                output_dir=self.report_dir,
+                sarif_findings_only=self.sarif_findings_only,
             )
 
             # Always generate SARIF; include additional formats if specified
@@ -348,6 +355,17 @@ def pytest_addoption(parser):
         dest="report_dir",
         default=None,
         help="Directory for output reports (default: results)"
+    )
+    group.addoption(
+        "--sarif-findings-only",
+        action="store_true",
+        dest="sarif_findings_only",
+        default=False,
+        help=(
+            "Write only findings to the SARIF, omitting the withstood-probe rows. "
+            "For a consumer that counts every SARIF result as a vulnerability and "
+            "ignores kind:pass / level:none, e.g. GitLab's third-party SARIF ingestion"
+        ),
     )
     group.addoption(
         "--enable-trends",
