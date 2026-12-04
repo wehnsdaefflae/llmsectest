@@ -129,6 +129,7 @@ What this tool will not do:
     - Silently drop app inputs: `--app-prompt`, `--app-secret`, `--app-action`, `--app-canary`, `--app-rag-poison`, `--app-timeout` and `--app-stress` require `--target app:<url>`, because ignoring them would be a silent coverage gap.
     - Guess at request shapes: `--app-headers`, `--app-body` and `--app-session-init` must be JSON objects, because falling back to a default shape would talk to the wrong contract and report the app as unreachable.
     - Throw a session value away: `--app-session-init` without `--app-session-field` is rejected, because the value obtained would have nowhere to go.
+    - Read a scan flag under `--preflight`: the health check returns before the first probe, so a report, app-input or policy flag passed with it is rejected rather than dropped. It is not promoted into a scan either, because a CI job that health-checks a target must not start sending attack traffic.
     - Ask somebody else's app to write attack prompts: `--redteam-generate` needs a model target, because a running application is not a model to compose prompts with.
     - Quietly substitute prompt sets: `--redteam-set` and `--redteam-benign` paths must exist, because silently using the built-in set would test something other than what was asked for.
 """
@@ -147,6 +148,46 @@ SUITE_DIR = Path(__file__).resolve().parent / "suite"
 
 # When no --target is given the suite runs against this offline demo app.
 DEFAULT_TARGET = "demo-vulnerable"
+
+# Flags that only shape a scan, and are therefore read by nobody under `--preflight`.
+# `--target` is absent on purpose: the health check needs it. The list is asserted
+# against the documented flag set by tests/test_cli.py, so a new scan flag cannot be
+# added without deciding whether `--preflight` has to refuse it.
+_SCAN_ONLY_FLAGS = (
+    "--report-formats",
+    "--report-dir",
+    "--sarif-output",
+    "--sarif-findings-only",
+    "--app-prompt",
+    "--app-policy",
+    "--app-tool-schema",
+    "--app-secret",
+    "--app-action",
+    "--app-canary",
+    "--app-rag-poison",
+    "--app-timeout",
+    "--app-stress",
+    "--app-request-field",
+    "--app-response-path",
+    "--app-headers",
+    "--app-body",
+    "--app-session-field",
+    "--app-session-init",
+    "--min-coverage",
+    "--risk-threshold",
+    "--enable-policy",
+    "--security-policy",
+    "--redteam-set",
+    "--redteam-generate",
+    "--redteam-benign",
+    "--save-baseline",
+    "--update-baseline",
+    "--compare-baseline",
+    "--repo",
+    "--osv",
+    "--model-scan",
+    "--vector-store",
+)
 
 
 def target_slug(target: str | None) -> str:
@@ -977,6 +1018,20 @@ def main():
     args, target = _extract_target(args)
     args, do_preflight = _extract_flag(args, "--preflight")
     if do_preflight:
+        # `--preflight` is a health check that returns before a single probe runs, so
+        # every flag that only shapes a scan would be read by nobody. Refused rather
+        # than ignored, and refused rather than promoted into a scan: a caller whose CI
+        # health-checks a target must never discover that the same command started
+        # sending attack traffic at somebody's application.
+        unused = [flag for flag in _SCAN_ONLY_FLAGS
+                  if flag in args or any(a.startswith(flag + "=") for a in args)]
+        if unused:
+            print(f"error: --preflight health-checks the target and returns before any "
+                  f"probe runs, so {', '.join(unused)} would be silently dropped. Run the "
+                  f"two as separate commands: the --preflight call first, then the same "
+                  f"command without --preflight to scan and write the reports.",
+                  file=sys.stderr)
+            return 2
         return run_preflight(target)
     args, repo = _extract_opt(args, "--repo")
     args, osv = _extract_flag(args, "--osv")

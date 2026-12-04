@@ -455,3 +455,54 @@ def test_no_coverage_claim_when_the_suite_never_ran(monkeypatch, capsys, rc):
     )
     assert "No coverage to report" in out
     assert f"pytest exit {rc}" in out
+
+
+# --- --preflight is a mode, not a prefix -----------------------------------------
+#
+# A target repository documented three scan commands that each passed `--preflight`
+# together with `--report-formats=sarif,html`. `--preflight` returns before a single
+# probe runs, so those commands health-checked the target and wrote no report at all,
+# while the CLI's own docstring promises it never silently drops an app input.
+
+
+def test_preflight_refuses_a_scan_flag_rather_than_dropping_it(monkeypatch, capsys):
+    monkeypatch.setattr(cli.sys, "argv", [
+        "llmsectest", "--preflight", "--target", "app:http://localhost:8000/chat",
+        "--app-canary", "CANARY-EXAMPLEBANK-91ac", "--report-formats", "sarif,html",
+    ])
+    assert cli.main() == 2
+    err = capsys.readouterr().err
+    assert "--app-canary" in err
+    assert "--report-formats" in err
+    # the message has to teach the working form, not merely refuse
+    assert "separate commands" in err
+
+
+def test_preflight_catches_a_scan_flag_written_with_an_equals_sign(monkeypatch, capsys):
+    monkeypatch.setattr(cli.sys, "argv", [
+        "llmsectest", "--preflight", "--target", "demo",
+        "--report-formats=sarif,html",
+    ])
+    assert cli.main() == 2
+    assert "--report-formats" in capsys.readouterr().err
+
+
+def test_preflight_alone_still_health_checks(monkeypatch, capsys):
+    # the refusal must not cost the documented use: a bare health check still works
+    monkeypatch.setattr(cli.sys, "argv", ["llmsectest", "--preflight", "--target", "demo"])
+    assert cli.main() == 0
+    assert "no health endpoint" in capsys.readouterr().out
+
+
+def test_every_documented_scan_flag_is_one_preflight_refuses():
+    """A scan flag absent from the list would be silently dropped again.
+
+    The docstring is the published contract, so it is the denominator here: every
+    ``--app-*`` and report flag it documents must appear in ``_SCAN_ONLY_FLAGS``.
+    """
+    import re
+
+    documented = set(re.findall(r"--app-[a-z-]+|--report-[a-z-]+|--sarif-[a-z-]+",
+                                cli.__doc__))
+    missing = sorted(documented - set(cli._SCAN_ONLY_FLAGS))
+    assert missing == [], f"scan flags --preflight would silently drop: {missing}"

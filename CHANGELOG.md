@@ -34,6 +34,18 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ### Fixed
 
+- 2026-12-04: `--preflight` dropped every scan flag passed with it instead of
+  refusing them. The flag health-checks the target and returns before the first
+  probe, so a command combining it with `--report-formats` or an `--app-*` input
+  health-checked the target, wrote no report, and said nothing about the flags it
+  ignored. Tom Kaltofen's `mloda-rag-testbed` documents three scan commands in
+  exactly that shape, which is where this surfaced. The CLI now names each flag it
+  would have dropped and exits 2, pointing at the two-command form. It is not
+  promoted into a scan either: a CI job that health-checks a target must not start
+  sending attack traffic because a flag was added. One test asserts that every
+  `--app-*`, `--report-*` and `--sarif-*` flag the CLI documents is one the refusal
+  covers, so a new scan flag cannot reintroduce the silent drop.
+
 - 2026-12-03: `examples/ci/gitlab-ci.yml` and the GitLab section of
   `docs/guides/ci.md` told you to let the scan's exit code fail the job. GitLab
   ingests security findings **only from a job that succeeds**: the artifact uploads
