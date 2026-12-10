@@ -34,6 +34,21 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ### Fixed
 
+- 2026-12-10: four ISO/IEC 27001 control ids in the compliance mapping pointed at the
+  wrong Annex A control, and three more carried a paraphrased title instead of the
+  published one. Every SARIF and HTML report the tool has written carried them. A.8.3
+  appeared as "Input Data Validation" for LLM01 and as "Output Data Validation" for
+  LLM05, while ISO/IEC 27001:2022 A.8.3 is *Information access restriction*; A.8.10
+  appeared as "Data Integrity" for LLM04, while A.8.10 is *Information deletion*. The
+  four now read A.8.26 *Application security requirements*, A.8.28 *Secure coding*,
+  A.8.9 *Configuration management* and A.8.16 *Monitoring activities*, each chosen for
+  what the category's findings actually evidence. All twelve ISO 27001 entries carry the
+  published Annex A title. A wrong control id is worse than a missing one: an auditor
+  following it reaches a control that does not say what the report claimed.
+  `tests/test_compliance_mappings.py` holds Annex A as a register of id-to-title pairs,
+  so an id outside the standard or a paraphrased title now fails the suite. Nothing
+  tested the mapper before, which is how the ids survived.
+
 - 2026-12-04: `--preflight` dropped every scan flag passed with it instead of
   refusing them. The flag health-checks the target and returns before the first
   probe, so a command combining it with `--report-formats` or an `--app-*` input

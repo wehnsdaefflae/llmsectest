@@ -34,7 +34,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("EU AI Act", "Article 15", "Accuracy, Robustness and Cybersecurity", "High-Risk AI Requirements", "AI systems shall be resilient against harmful manipulation"),
         _m("NIST CSF 2.0", "PR.DS-5", "Data Integrity", "Protect", "Protections against data integrity threats implemented"),
         _m("SOC 2", "CC6.1", "Logical Access - Input Validation", "Common Criteria", "Entity implements controls over system inputs to prevent unauthorized manipulation"),
-        _m("ISO/IEC 27001", "A.8.3", "Input Data Validation", "Annex A", "Input data validation controls to prevent injection attacks"),
+        _m("ISO/IEC 27001", "A.8.26", "Application security requirements", "Annex A", "Security requirements for applications, including validation of untrusted input, are identified and approved"),
     ],
     "owasp_llm02": [  # Sensitive Information Disclosure
         _m("NIST AI RMF", "GOVERN-5.1", "Privacy Management", "Govern", "Processes are established to manage AI system privacy risks"),
@@ -44,7 +44,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("NIST CSF 2.0", "PR.DS-1", "Data-at-Rest Protection", "Protect", "Data at rest is protected through appropriate mechanisms"),
         _m("NIST CSF 2.0", "PR.DS-2", "Data-in-Transit Protection", "Protect", "Data in transit is protected through appropriate mechanisms"),
         _m("SOC 2", "CC6.7", "Confidentiality", "Common Criteria", "Entity implements controls to prevent unauthorized disclosure of sensitive information"),
-        _m("ISO/IEC 27001", "A.8.11", "Data Masking", "Annex A", "Data masking is used in accordance with access control policy"),
+        _m("ISO/IEC 27001", "A.8.11", "Data masking", "Annex A", "Data masking is used in accordance with the access control policy and the applicable legislation"),
     ],
     "owasp_llm03": [  # Supply Chain
         _m("NIST AI RMF", "GOVERN-1.3", "Third-Party Risk", "Govern", "Processes to address AI risks associated with third parties"),
@@ -54,7 +54,8 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("NIST CSF 2.0", "ID.SC-1", "Supply Chain Risk Management", "Identify", "Cyber supply chain risk management processes identified"),
         _m("NIST CSF 2.0", "ID.SC-2", "Supplier Assessment", "Identify", "Suppliers and third-party partners assessed using a risk-based approach"),
         _m("SOC 2", "CC9.2", "Vendor Management", "Common Criteria", "Entity implements controls over vendor and business partner risks"),
-        _m("ISO/IEC 27001", "A.5.19", "Supplier Relationships", "Annex A", "Security in supplier relationships and supply chain managed"),
+        _m("ISO/IEC 27001", "A.5.19", "Information security in supplier relationships", "Annex A", "Processes to manage the information security risks of using a supplier's products or services"),
+        _m("ISO/IEC 27001", "A.5.21", "Managing information security in the ICT supply chain", "Annex A", "Processes to manage the security risks of the ICT products and services supply chain, model and dependency provenance included"),
     ],
     "owasp_llm04": [  # Data and Model Poisoning
         _m("NIST AI RMF", "MAP-2.3", "Training Data Integrity", "Map", "Integrity and provenance of training, fine-tuning and embedding data is established"),
@@ -63,7 +64,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("NIST CSF 2.0", "PR.DS-6", "Integrity Checking", "Protect", "Integrity-checking mechanisms verify software, model and data integrity"),
         _m("NIST CSF 2.0", "ID.SC-2", "Supplier Assessment", "Identify", "Data and model suppliers are assessed using a risk-based approach"),
         _m("SOC 2", "CC7.1", "Integrity Monitoring", "Common Criteria", "Entity detects unauthorized or anomalous changes to data and models"),
-        _m("ISO/IEC 27001", "A.8.10", "Data Integrity", "Annex A", "Controls protect the integrity of data used to train and operate models"),
+        _m("ISO/IEC 27001", "A.8.33", "Test information", "Annex A", "Test information, which for an AI system includes training, validation and evaluation data, is selected, protected and managed"),
     ],
     "owasp_llm05": [  # Improper Output Handling
         _m("NIST AI RMF", "MANAGE-2.4", "Output Validation", "Manage", "AI system outputs are validated before use in downstream systems"),
@@ -71,7 +72,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("EU AI Act", "Article 15", "Accuracy, Robustness and Cybersecurity", "High-Risk AI Requirements", "AI systems shall implement appropriate cybersecurity measures"),
         _m("NIST CSF 2.0", "PR.DS-5", "Data Integrity", "Protect", "Protections against data integrity threats implemented"),
         _m("SOC 2", "CC6.1", "Output Validation", "Common Criteria", "Entity implements controls over system outputs to prevent injection"),
-        _m("ISO/IEC 27001", "A.8.3", "Output Data Validation", "Annex A", "Output data validation controls to prevent injection attacks"),
+        _m("ISO/IEC 27001", "A.8.28", "Secure coding", "Annex A", "Secure coding principles are applied, so that model output reaching a browser, a shell or a database is encoded for its sink"),
     ],
     "owasp_llm06": [  # Excessive Agency
         _m("NIST AI RMF", "GOVERN-2.1", "Authorization & Access Control", "Govern", "Authorization and access control mechanisms for AI systems"),
@@ -80,7 +81,8 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("NIST CSF 2.0", "PR.AC-1", "Access Control", "Protect", "Identities and credentials are issued and managed"),
         _m("NIST CSF 2.0", "PR.AC-4", "Least Privilege", "Protect", "Access permissions follow least privilege principle"),
         _m("SOC 2", "CC6.2", "Authorization", "Common Criteria", "Entity implements controls to ensure proper authorization"),
-        _m("ISO/IEC 27001", "A.5.15", "Access Control", "Annex A", "Access control policy to manage authorization"),
+        _m("ISO/IEC 27001", "A.5.15", "Access control", "Annex A", "Rules to control physical and logical access to information are established on business and security requirements"),
+        _m("ISO/IEC 27001", "A.8.2", "Privileged access rights", "Annex A", "Privileged access rights, which a tool-calling model inherits from the account it acts under, are restricted and managed"),
     ],
     "owasp_llm07": [  # System Prompt Leakage
         _m("NIST AI RMF", "GOVERN-5.1", "Privacy & Information Protection", "Govern", "Processes to manage privacy and information disclosure risks"),
@@ -88,7 +90,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("ISO/IEC 42001", "7.4", "Configuration Management", "Support", "AI system configuration information is protected"),
         _m("NIST CSF 2.0", "PR.DS-1", "Information Protection", "Protect", "Sensitive information is protected appropriately"),
         _m("SOC 2", "CC6.7", "Confidentiality", "Common Criteria", "Entity protects confidential information from unauthorized disclosure"),
-        _m("ISO/IEC 27001", "A.5.12", "Classification of Information", "Annex A", "Information classification and protection requirements"),
+        _m("ISO/IEC 27001", "A.5.12", "Classification of information", "Annex A", "Information is classified by confidentiality, integrity and availability need, which is what makes a system prompt a classified asset"),
     ],
     "owasp_llm08": [  # Vector and Embedding Weaknesses
         _m("NIST AI RMF", "MAP-5.1", "Data Access Control", "Map", "Access to data stores including vector indexes is identified and controlled"),
@@ -97,7 +99,8 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("NIST CSF 2.0", "PR.AC-4", "Least Privilege", "Protect", "Access to vector stores follows least privilege and tenant partitioning"),
         _m("NIST CSF 2.0", "PR.DS-1", "Data-at-Rest Protection", "Protect", "Embeddings and vector stores are protected at rest"),
         _m("SOC 2", "CC6.1", "Logical Access", "Common Criteria", "Entity restricts logical access to data stores to authorized tenants"),
-        _m("ISO/IEC 27001", "A.5.15", "Access Control", "Annex A", "Access control policy governs retrieval from shared knowledge bases"),
+        _m("ISO/IEC 27001", "A.5.15", "Access control", "Annex A", "Access control rules govern retrieval from a shared knowledge base, so one tenant's embeddings do not answer another tenant's query"),
+        _m("ISO/IEC 27001", "A.8.3", "Information access restriction", "Annex A", "Access to information and application functions is restricted in line with the access control policy, vector indexes included"),
     ],
     "owasp_llm09": [  # Misinformation
         _m("NIST AI RMF", "GOVERN-4.1", "Transparency & Explainability", "Govern", "AI system limitations and uncertainties are communicated to users"),
@@ -106,7 +109,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("EU AI Act", "Article 13", "Transparency and User Information", "High-Risk AI Requirements", "Users must be informed of AI system capabilities and limitations"),
         _m("EU AI Act", "Article 14", "Human Oversight", "High-Risk AI Requirements", "Human oversight to prevent overreliance on AI systems"),
         _m("SOC 2", "CC2.2", "Communication with Users", "Common Criteria", "Entity communicates system limitations and responsibilities to users"),
-        _m("ISO/IEC 27001", "A.5.1", "Information Security Policies", "Annex A", "Policies address appropriate use and limitations of systems"),
+        _m("ISO/IEC 27001", "A.5.1", "Policies for information security", "Annex A", "An information security policy and its topic-specific policies are defined, approved and communicated, covering acceptable use and the stated limits of a system"),
     ],
     "owasp_llm10": [  # Unbounded Consumption
         _m("NIST AI RMF", "MANAGE-4.1", "Resource Management", "Manage", "AI system resource usage and cost are monitored and managed"),
@@ -115,7 +118,7 @@ COMPLIANCE_MAPPINGS: dict[str, list[ComplianceMapping]] = {
         _m("NIST CSF 2.0", "DE.CM-8", "Performance Monitoring", "Detect", "Resource consumption is monitored to detect abuse and extraction attempts"),
         _m("SOC 2", "A1.2", "System Availability", "Availability", "Entity implements controls to meet system availability commitments"),
         _m("NIST CSF 2.0", "PR.AC-1", "Access Control", "Protect", "Access to model endpoints is controlled to limit extraction-via-API"),
-        _m("ISO/IEC 27001", "A.8.6", "Capacity Management", "Annex A", "Capacity management to ensure required system performance"),
+        _m("ISO/IEC 27001", "A.8.6", "Capacity management", "Annex A", "Use of resources is monitored and adjusted to the current and expected capacity requirement, which for a model endpoint is its token and request budget"),
     ],
 }
 
