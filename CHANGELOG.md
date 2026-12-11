@@ -12,6 +12,24 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ### Added
 
+- 2026-12-11: `docs/guides/eu-ai-act.md`, the EU AI Act compliance guide. Every
+  article title in it comes from the Regulation's own text, read at the EU AI Act
+  explorer on the day of writing. Article 15(5) names the vulnerability classes the
+  scan exercises: data poisoning, model poisoning, adversarial examples, model
+  evasion and confidentiality attacks. The application dates come from Article 113
+  as the Digital Omnibus amended it, so a reader sees when each duty starts.
+  The guide's category table is read back out of a scan's own SARIF output.
+  It therefore states what the tool emits.
+
+- 2026-12-11: three OWASP categories gained the EU AI Act article they were
+  missing. LLM03 Excessive Agency now carries Article 14 *Human Oversight*. LLM08
+  Hidden Context Exposure carries Article 15 *Accuracy, Robustness and
+  Cybersecurity* on that article's confidentiality-attacks wording. LLM10 Improper
+  Output Handling carries Article 15 on its resilience-to-faults wording. All ten
+  published categories now carry an article. A test in
+  `tests/test_compliance_mappings.py` holds that completeness, so a category
+  without an AI Act article fails the suite.
+
 - 2026-12-03: `--sarif-findings-only` writes the findings to the SARIF and leaves
   out the rows for probes the target withstood. Those rows carry `kind: "pass"` and
   `level: "none"`, which is how SARIF says "no finding here", and a consumer that
@@ -33,6 +51,20 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
   them dropped by GitLab's ingestion rules.
 
 ### Fixed
+
+- 2026-12-11: the EU AI Act Article 13 title in the compliance mapping was a
+  paraphrase. Every SARIF and HTML report the tool has written carried it. The
+  mapping read "Transparency and User Information" where the Regulation's own
+  heading for Article 13 is *Transparency and Provision of Information to
+  Deployers*. The difference changes who the duty binds. Article 13 binds the
+  deployer who puts the system into service. The paraphrase points a reader at the
+  end user, so that reader looks for a duty the article does not carry. The
+  entry's description now states the article's duty: deployers are enabled to
+  interpret the system's output. The mapping's other four AI Act titles were
+  checked against the same source. All four were already correct. The
+  title register in `tests/test_compliance_mappings.py` carried the paraphrase too,
+  so the test agreed with the defect; it now holds the Regulation's heading and the
+  docstring records that these titles are verified against the Act's own text.
 
 - 2026-12-10: three ISO/IEC 27001 control ids in the compliance mapping pointed at a
   control that says something else, and seven entries carried a paraphrased title in

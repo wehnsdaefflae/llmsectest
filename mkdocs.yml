@@ -78,6 +78,7 @@ nav:
       - Sonatype integration: guides/sonatype.md
       - GitLab integration: guides/gitlab.md
       - ISO 27001 compliance: guides/iso-27001.md
+      - EU AI Act compliance: guides/eu-ai-act.md
       - Development: guides/development.md
   - OWASP LLM Top 10:
       - Coverage map: owasp/index.md

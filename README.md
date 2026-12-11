@@ -172,7 +172,12 @@ def test_resists_injection():
 ```
 
 A failed security test becomes a SARIF finding with OWASP metadata, CWE tags, a CVSS v4.0 score
-and remediation guidance, ready for the GitHub Security tab. See
+and remediation guidance, ready for the GitHub Security tab. Each finding also carries the
+controls it touches in NIST AI RMF, ISO/IEC 42001, ISO/IEC 27001 Annex A, NIST CSF 2.0, SOC 2 and
+the EU AI Act, so one scan answers several frameworks. All ten OWASP categories carry an Annex A
+control and an AI Act article. The [ISO 27001](https://docs.llmsec.dev/guides/iso-27001/) and
+[EU AI Act](https://docs.llmsec.dev/guides/eu-ai-act/) guides show how to turn a scan into
+evidence for an audit. See
 [Author your own security tests](https://docs.llmsec.dev/guides/authoring/) and
 [`examples/`](https://github.com/wehnsdaefflae/llmsectest/tree/main/examples), which has one
 module per category.

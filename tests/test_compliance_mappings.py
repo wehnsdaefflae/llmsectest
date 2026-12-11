@@ -104,7 +104,7 @@ def test_eu_ai_act_articles_are_the_articles_we_can_cite():
     titles = {
         "Article 10": "Data and Data Governance",
         "Article 11": "Technical Documentation",
-        "Article 13": "Transparency and User Information",
+        "Article 13": "Transparency and Provision of Information to Deployers",
         "Article 14": "Human Oversight",
         "Article 15": "Accuracy, Robustness and Cybersecurity",
     }
@@ -120,6 +120,23 @@ def test_eu_ai_act_articles_are_the_articles_we_can_cite():
                 f"{marker}: {mapping.control_id} is titled "
                 f"{mapping.control_name!r}, not {titles[mapping.control_id]!r}"
             )
+
+
+def test_every_category_carries_an_eu_ai_act_article():
+    """The AI Act guide maps all ten categories, so none may be missing one.
+
+    Added 2026-12-11, when the guide's table was read back out of a produced SARIF
+    rather than out of this table: three categories (Excessive Agency, Hidden Context
+    Exposure, Unbounded Consumption) carried no AI Act article at all, so the scan
+    answered the Regulation for seven of ten categories while the report advertised
+    the framework for all ten.
+    """
+    missing = [
+        marker
+        for marker in EXPECTED_MARKERS
+        if not any(m.framework == "EU AI Act" for m in get_compliance_mappings(marker))
+    ]
+    assert not missing, f"no EU AI Act article for {missing}"
 
 
 def test_no_mapping_is_blank():
