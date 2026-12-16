@@ -34,7 +34,9 @@ jobs:
       # `examples` too: it ships in the public repo and is the first code a
       # reader runs, but it sat outside the lint scope until 2026-08-03 and had
       # accumulated three findings nobody saw.
-      - run: ruff check src tests examples
+      # `qa` too, since 2026-12-16: qa/check_dco.py is python the project ships and
+      # a workflow runs, so it belongs under the same lint as everything else.
+      - run: ruff check src tests examples qa
       # `coverage run -m pytest`, not `pytest --cov`: this package is a pytest11
       # plugin, so pytest imports it before pytest-cov starts measuring and the
       # --cov number comes out ~24 points low. See the note in pyproject.toml.

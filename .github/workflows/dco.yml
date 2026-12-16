@@ -1,0 +1,51 @@
+name: dco
+
+# OWASP's Project Policy requires a contributor agreement and names the DCO as the
+# recommended one: "Projects must use OWASP's recommended contributor agreement, DCO
+# to ensure that all contributions are the original work of the contributor and/or
+# they have permission to contribute that code or change."
+# (https://owasp.org/www-policy/operational/projects, Contributor Agreement.)
+# The policy exempts a project that already has an equivalent agreement. Ours did not
+# qualify: CONTRIBUTING.md granted the MIT licence ("By contributing you agree your
+# work ships under it") and certified nothing about origin or permission, which is the
+# part the policy is actually about. This check closes that gap before the donation.
+#
+# This runs as a workflow rather than through github.com/apps/dco because a workflow
+# lives in the repository, is reviewable in a pull request and reverts in one commit.
+# The app does the same job from outside the repo and needs an org-level install.
+#
+# The logic sits in qa/check_dco.py rather than in this file because inline shell is
+# untestable: tests/test_check_dco.py runs the script against throwaway git
+# repositories, so a change to the matching rule has to survive 12 tests before it can
+# reject anybody's pull request. The first draft WAS inline shell and had a defect that
+# would have rejected a correctly signed commit (`git log | grep -q` dies of SIGPIPE
+# under `set -o pipefail` when grep matches early in the message).
+
+on:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  signed-off:
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth 0: the check reads a commit RANGE, and the default shallow
+      # checkout has no merge base to compare against.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # No install step: the check uses only the standard library and the git binary
+      # the runner already has, so it keeps working if the package build ever breaks.
+      - name: Every commit carries Signed-off-by
+        run: |
+          python3 qa/check_dco.py \
+            --base "${{ github.event.pull_request.base.sha }}" \
+            --head "${{ github.event.pull_request.head.sha }}"

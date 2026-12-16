@@ -12,6 +12,20 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ### Added
 
+- 2026-12-16: a Developer Certificate of Origin check. Every commit in a pull
+  request needs a `Signed-off-by` trailer naming its author, and the `dco`
+  workflow says so with the exact command to fix a commit that lacks one.
+  OWASP's [Project Policy](https://owasp.org/www-policy/operational/projects)
+  requires the DCO of every project under its umbrella, and LLMSecTest is
+  heading there, so this closes a gap the donation would otherwise have hit:
+  `CONTRIBUTING.md` granted the MIT licence and certified nothing about
+  origin, which is what the policy's own exemption asks a substitute agreement
+  to do. The logic is `qa/check_dco.py`, not inline shell, because
+  `tests/test_check_dco.py` runs it against real git repositories: a check that
+  can reject a contributor has to be testable. Merge commits are exempt, a
+  sign-off naming somebody other than the author does not count, and a
+  contributor keeps their copyright.
+
 - 2026-12-11: `docs/guides/eu-ai-act.md`, the EU AI Act compliance guide. Every
   article title in it comes from the Regulation's own text, read at the EU AI Act
   explorer on the day of writing. Article 15(5) names the vulnerability classes the

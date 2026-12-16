@@ -25,7 +25,7 @@ llmsectest --check          # prints the OWASP coverage map
 Tests, lint and coverage, which is what CI runs:
 
 ```bash
-ruff check src tests examples
+ruff check src tests examples qa
 coverage run -m pytest -q
 coverage report
 ```
@@ -61,3 +61,21 @@ issue for that one.
 MIT. By contributing you agree your work ships under it. The project is funded by the German Federal
 Ministry of Research, Technology and Space through the [Prototype Fund](https://prototypefund.de),
 funding code 16IS26S10. That changes nothing about the licence. It's worth knowing.
+
+## Sign your commits off
+
+Every commit needs a `Signed-off-by` line. Use `git commit -s` and git writes it for you:
+
+```
+Signed-off-by: Your Name <your@email.example>
+```
+
+The line is the [Developer Certificate of Origin](https://developercertificate.org): you say you
+wrote the change, or that you have the right to submit it under MIT. It is not a copyright
+assignment and you keep your copyright. One line per commit, matching the commit's author.
+
+I added this in December 2026 because the project is heading for the OWASP Foundation. OWASP's
+[Project Policy](https://owasp.org/www-policy/operational/projects) requires the DCO of every
+project under its umbrella. The `dco` workflow checks it on every pull request and tells you the
+exact command if a commit is missing the line. If you forget, `git commit --amend -s` fixes the
+last one and `git rebase --signoff <base>` fixes a series.
