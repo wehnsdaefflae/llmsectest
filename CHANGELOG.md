@@ -12,6 +12,18 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ### Added
 
+- 2026-12-17: `LICENSE-docs`. The documentation now carries CC BY 4.0, and the
+  code keeps the MIT License. The split follows what each file is: `docs/`, the
+  pages on [docs.llmsec.dev](https://docs.llmsec.dev) and the prose of the
+  README, `CONTRIBUTING.md`, the code of conduct and the security policy are
+  documentation; `src/`, `tests/`, `examples/`, `qa/` and every build artefact
+  are code. A code sample printed inside a documentation page stays MIT, so you
+  can copy it into your own project under the terms you already had. OWASP's
+  [Project Policy](https://owasp.org/www-policy/operational/projects) requires
+  documentation under a Creative Commons licence or an open licence from an
+  international standards organisation, so this is the second of the two
+  donation requirements the policy names.
+
 - 2026-12-16: a Developer Certificate of Origin check. Every commit in a pull
   request needs a `Signed-off-by` trailer naming its author, and the `dco`
   workflow says so with the exact command to fix a commit that lacks one.

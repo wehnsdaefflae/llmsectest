@@ -58,9 +58,22 @@ issue for that one.
 
 ## Licence and provenance
 
-MIT. By contributing you agree your work ships under it. The project is funded by the German Federal
-Ministry of Research, Technology and Space through the [Prototype Fund](https://prototypefund.de),
-funding code 16IS26S10. That changes nothing about the licence. It's worth knowing.
+Two licences, split by what the file is. Code ships under the MIT License in [LICENSE](LICENSE):
+`src/`, `tests/`, `examples/`, `qa/` and every build artefact. Documentation ships under
+[CC BY 4.0](LICENSE-docs): everything under `docs/`, the pages on
+[docs.llmsec.dev](https://docs.llmsec.dev), and the prose of this file, the README, the code of
+conduct and the security policy. A code sample inside a documentation page stays MIT, so you can
+copy it into your own project.
+
+By contributing you agree your work ships under whichever of the two covers the file you touched.
+
+I split the two in December 2026 for the OWASP donation. OWASP's
+[Project Policy](https://owasp.org/www-policy/operational/projects) wants an OSI-approved licence
+on the code and a Creative Commons licence on the documentation.
+
+The project is funded by the German Federal Ministry of Research, Technology and Space through the
+[Prototype Fund](https://prototypefund.de), funding code 16IS26S10. That changes nothing about
+either licence. It's worth knowing.
 
 ## Sign your commits off
 

@@ -1,0 +1,44 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+SPDX-License-Identifier: CC-BY-4.0
+
+Copyright (c) 2026 Mark Wernsdorfer
+
+WHAT THIS COVERS
+
+The documentation of LLMSecTest: everything under `docs/`, the pages published at
+https://docs.llmsec.dev, and the prose of `README.md`, `CONTRIBUTING.md`,
+`CODE_OF_CONDUCT.md` and `SECURITY.md`. The five integration and compliance guides
+(Snyk, Sonatype, GitLab, ISO/IEC 27001, EU AI Act) are part of it.
+
+WHAT THIS DOES NOT COVER
+
+The software. Source code, test code, the examples under `examples/`, the quality
+harness under `qa/` and every build artefact stay under the MIT License in `LICENSE`.
+A code sample printed inside a documentation page stays MIT too, so you may copy it
+into your own project under MIT terms.
+
+YOUR RIGHTS
+
+You may share and adapt the documentation, for any purpose, including commercially,
+as long as you give appropriate credit, link to this licence, and say whether you
+changed anything. Credit means naming Mark Wernsdorfer and LLMSecTest and linking to
+https://github.com/wehnsdaefflae/LLMSecTest.
+
+THE LICENCE ITSELF
+
+The human-readable summary is at https://creativecommons.org/licenses/by/4.0/ and the
+binding legal text at https://creativecommons.org/licenses/by/4.0/legalcode. The legal
+text governs; the summary is not a substitute for it.
+
+WHY THE DOCUMENTATION CARRIES ITS OWN LICENCE
+
+OWASP's Project Policy (https://owasp.org/www-policy/operational/projects) requires
+that a project's documentation source and artefacts use a Creative Commons licence or
+an open licence from an international standards organisation. LLMSecTest is in the
+OWASP new project queue as PPS-219. The code requirement is an OSI-approved licence,
+which MIT satisfies, so the split follows the policy rather than a preference.
+
+The project is funded by the German Federal Ministry of Research, Technology and Space
+(BMFTR) through the Prototype Fund, funding code 16IS26S10. That changes nothing about
+either licence.

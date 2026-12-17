@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/wehnsdaefflae/llmsectest/actions/workflows/ci.yml/badge.svg)](https://github.com/wehnsdaefflae/llmsectest/actions/workflows/ci.yml)
 [![docs](https://github.com/wehnsdaefflae/llmsectest/actions/workflows/docs.yml/badge.svg)](https://docs.llmsec.dev)
-[![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/wehnsdaefflae/llmsectest/blob/main/LICENSE)
+[![code licence: MIT](https://img.shields.io/badge/code-MIT-green.svg)](https://github.com/wehnsdaefflae/llmsectest/blob/main/LICENSE)
+[![docs licence: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-green.svg)](https://github.com/wehnsdaefflae/llmsectest/blob/main/LICENSE-docs)
 
 Ask your application to ignore its instructions. It will probably refuse. Now put that same
 instruction inside a document it retrieves. Quite often it does what the document says.
