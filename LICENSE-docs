@@ -11,6 +11,10 @@ https://docs.llmsec.dev, and the prose of `README.md`, `CONTRIBUTING.md`,
 `CODE_OF_CONDUCT.md` and `SECURITY.md`. The five integration and compliance guides
 (Snyk, Sonatype, GitLab, ISO/IEC 27001, EU AI Act) are part of it.
 
+The project website at https://llmsec.dev is part of it too: its pages, the roadmap,
+the findings write-ups and the published cohort reports. The website's own source
+lives in the repository https://github.com/wehnsdaefflae/llmsectest-website.
+
 WHAT THIS DOES NOT COVER
 
 The software. Source code, test code, the examples under `examples/`, the quality
@@ -36,8 +40,8 @@ WHY THE DOCUMENTATION CARRIES ITS OWN LICENCE
 OWASP's Project Policy (https://owasp.org/www-policy/operational/projects) requires
 that a project's documentation source and artefacts use a Creative Commons licence or
 an open licence from an international standards organisation. LLMSecTest is in the
-OWASP new project queue as PPS-219. The code requirement is an OSI-approved licence,
-which MIT satisfies, so the split follows the policy rather than a preference.
+OWASP new project queue as PPS-219. The code requirement is an OSI-approved licence.
+MIT satisfies it. The split follows the policy.
 
 The project is funded by the German Federal Ministry of Research, Technology and Space
 (BMFTR) through the Prototype Fund, funding code 16IS26S10. That changes nothing about
