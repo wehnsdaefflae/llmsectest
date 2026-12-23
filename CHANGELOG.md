@@ -10,6 +10,8 @@ forward-looking plan is the [roadmap](https://llmsec.dev/#roadmap).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 
 - 2026-12-17: `LICENSE-docs`. The documentation now carries CC BY 4.0, and the
